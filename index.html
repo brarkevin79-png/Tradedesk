@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TradeDesk — Your Trading Helper</title>
+<style>*{box-sizing:border-box}body{font-family:system-ui;margin:0;background:#0a0f1a;color:#e5edf7}nav{position:sticky;top:0;background:#0d1526;padding:14px 20px;display:flex;justify-content:space-between}.logo{font-weight:900;color:#22c55e;font-size:20px}.hero{text-align:center;padding:44px 20px}h1{margin:0;font-size:38px}.hero p{color:#94a3b8}main{max-width:920px;margin:auto;padding:14px}.card{background:#111a2e;border:1px solid #1e293b;border-radius:18px;padding:18px;margin:14px 0}input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0a0f1a;color:#fff;margin:5px 0 12px}button{background:#22c55e;color:#04120a;border:0;padding:12px 20px;border-radius:99px;font-weight:800;cursor:pointer}.result{font-size:18px;line-height:1.7}.warn{color:#facc15}label{font-size:13px;color:#94a3b8}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #1e293b;text-align:left}footer{text-align:center;color:#64748b;padding:28px;font-size:13px}</style></head><body>
+<nav><span class="logo">📈 TradeDesk</span><span id="clock"></span></nav>
+<section class="hero"><h1>Trade with a plan, not emotion.</h1><p>Risk calculator • Trade journal • Pre-trade checklist</p></section>
+<main>
+<div class="card"><h2>🧮 Position Size Calculator</h2>
+<label>Account size (₹ / $)</label><input id="acc" type="number" value="100000">
+<label>Risk per trade % (pros use 1%)</label><input id="risk" type="number" value="1" step="0.1">
+<label>Entry price</label><input id="entry" type="number" placeholder="e.g. 2500">
+<label>Stop loss price</label><input id="sl" type="number" placeholder="e.g. 2425">
+<button onclick="calc()">Calculate</button><div class="result" id="out"></div></div>
+<div class="card"><h2>✅ Pre-Trade Checklist</h2>
+<label><input type="checkbox" style="width:auto"> Trend is in my direction</label><br>
+<label><input type="checkbox" style="width:auto"> Stop loss decided before entry</label><br>
+<label><input type="checkbox" style="width:auto"> Risk ≤ 1% of account</label><br>
+<label><input type="checkbox" style="width:auto"> Not revenge / FOMO trading</label><br>
+<label><input type="checkbox" style="width:auto"> Risk:Reward at least 1:2</label></div>
+<div class="card"><h2>📓 Trade Journal</h2>
+<input id="sym" placeholder="Symbol e.g. RELIANCE / AAPL"><input id="pnl" type="number" placeholder="Profit/Loss e.g. 1500 or -800">
+<button onclick="addTrade()">Add trade</button>
+<table><thead><tr><th>Date</th><th>Symbol</th><th>P/L</th></tr></thead><tbody id="journal"></tbody></table>
+<p class="result" id="total"></p></div>
+<div class="card"><h2>🕐 Market Hours (Regina time)</h2><p>🇮🇳 India NSE: 8:45 PM – 3:00 AM Regina (night — during your shift breaks)<br>🇺🇸 US NYSE: 7:30 AM – 2:00 PM Regina (after your shift)</p></div>
+</main><footer>TradeDesk is an educational tool, not financial advice. Trading involves risk of loss.</footer>
+<script>
+function calc(){const a=+acc.value,r=+risk.value,e=+entry.value,s=+sl.value;if(!e||!s||e===s){out.innerHTML='<span class=warn>Enter entry and stop loss.</span>';return}
+const riskAmt=a*r/100,per=Math.abs(e-s),qty=Math.floor(riskAmt/per),target=e+(e-s)*2;
+out.innerHTML=`Buy <b>${qty} shares</b><br>Max loss if SL hits: <b>${riskAmt.toFixed(0)}</b><br>1:2 target price: <b>${target.toFixed(2)}</b>`}
+let trades=JSON.parse(localStorage.getItem('trades')||'[]');
+function render(){journal.innerHTML=trades.map(t=>`<tr><td>${t.d}</td><td>${t.s}</td><td style="color:${t.p>=0?'#22c55e':'#ef4444'}">${t.p}</td></tr>`).join('');
+const tot=trades.reduce((x,t)=>x+t.p,0),wins=trades.filter(t=>t.p>0).length;
+total.textContent=trades.length?`Total P/L: ${tot} • Win rate: ${Math.round(wins/trades.length*100)}% (${trades.length} trades)`:''}
+function addTrade(){if(!sym.value||pnl.value==='')return;trades.unshift({d:new Date().toLocaleDateString(),s:sym.value.toUpperCase(),p:+pnl.value});localStorage.setItem('trades',JSON.stringify(trades));sym.value='';pnl.value='';render()}
+render();setInterval(()=>clock.textContent=new Date().toLocaleTimeString(),1000);
+</script></body></html>
